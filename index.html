@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1769aa" />
+  <title>Fixhomi | Employee Attendance & Payroll</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar"><div class="topbar-inner"><span class="topbar-title">Fixhomi Employee Manager</span><span class="local-status"><i></i> Saved on this device</span></div></header>
+  <main class="shell">
+    <header class="brand-row">
+      <div class="brand"><img src="assets/fixhomi-logo.webp" alt="Fixhomi logo"><div><strong>EMPLOYEE MANAGER</strong><small>ATTENDANCE & PAYROLL</small></div></div>
+      <div class="header-actions"><button class="btn btn-light" id="exportCsv">↓ Export CSV</button><button class="btn btn-light" id="backupBtn">♧ Backup data</button><button class="btn btn-light" id="restoreBtn">↥ Restore</button><input type="file" id="restoreInput" accept="application/json" hidden></div>
+    </header>
+
+    <section class="page-heading"><div><div class="eyebrow">WORKFORCE MANAGEMENT</div><h1>Attendance Calendar</h1><p>Manage employee attendance, holidays and monthly salary in one place.</p></div><button class="btn btn-primary" id="addEmployeeTop">＋ Add employee</button></section>
+
+    <section class="stats-grid" id="statsGrid">
+      <article class="stat-card"><div class="stat-label">TOTAL EMPLOYEES</div><div class="stat-value" id="statEmployees">0</div><div class="stat-foot">Active employees</div><span class="stat-icon blue">♙</span></article>
+      <article class="stat-card"><div class="stat-label">PRESENT TODAY</div><div class="stat-value" id="statPresent">—</div><div class="stat-foot">Based on selected date</div><span class="stat-icon green">✓</span></article>
+      <article class="stat-card"><div class="stat-label">ABSENT THIS MONTH</div><div class="stat-value" id="statAbsent">0</div><div class="stat-foot">Recorded absences</div><span class="stat-icon orange">!</span></article>
+      <article class="stat-card"><div class="stat-label">ESTIMATED PAYROLL</div><div class="stat-value" id="statPayroll">₹0</div><div class="stat-foot">Selected month</div><span class="stat-icon purple">₹</span></article>
+    </section>
+
+    <nav class="tabs"><button class="tab active" data-tab="attendance">▦ Attendance calendar</button><button class="tab" data-tab="employees">♙ Employees</button><button class="tab" data-tab="holidays">✳ Holidays</button></nav>
+
+    <section class="panel tab-panel" id="attendancePanel">
+      <div class="calendar-toolbar"><div class="selectors"><label>SELECT YEAR<select id="yearSelect"></select></label><label>SELECT MONTH<select id="monthSelect"></select></label></div><div class="calendar-actions"><button class="btn btn-light" id="prevMonth" aria-label="Previous month">‹</button><button class="btn btn-light" id="todayBtn">Today</button><button class="btn btn-light" id="nextMonth" aria-label="Next month">›</button></div></div>
+      <div class="calendar-title-row"><div><h2 id="calendarTitle">Month Year</h2><span id="calendarSubtitle">Employee attendance by date</span></div><div class="legend"><span><i class="dot present-dot"></i> Present</span><span><i class="dot absent-dot"></i> Absent</span><span><i class="dot holiday-dot"></i> Paid holiday</span><span><i class="dot sunday-dot"></i> Sunday off</span></div></div>
+      <div class="calendar-scroll"><div class="calendar-grid" id="calendarGrid"></div></div>
+      <div class="calendar-note"><span>ⓘ</span> Sundays and company holidays are paid days. They are excluded from absence deductions and cannot be marked absent.</div>
+    </section>
+
+    <section class="panel tab-panel hidden" id="employeesPanel">
+      <div class="section-head"><div><h2>Employee directory</h2><p>Manage employee details and salary settings.</p></div><button class="btn btn-primary" id="addEmployee">＋ Add employee</button></div>
+      <div class="table-wrap"><table><thead><tr><th>EMPLOYEE</th><th>JOB ROLE</th><th>JOB TYPE</th><th>JOINING DATE</th><th>DAILY WAGE</th><th>MONTHLY PAY</th><th>STATUS</th><th></th></tr></thead><tbody id="employeeTable"></tbody></table></div>
+      <div class="empty-state hidden" id="employeeEmpty"><div class="empty-icon">♙</div><h3>No employees added yet</h3><p>Add your first employee to start managing attendance.</p><button class="btn btn-primary" id="emptyAdd">＋ Add employee</button></div>
+    </section>
+
+    <section class="panel tab-panel hidden" id="holidaysPanel">
+      <div class="section-head"><div><h2>Company holidays</h2><p>Declared holidays are treated as paid days for all employees.</p></div><button class="btn btn-primary" id="addHoliday">＋ Add holiday</button></div>
+      <div id="holidayList" class="holiday-list"></div>
+      <div class="holiday-help"><strong>How paid holidays work</strong><p>When a date is declared a company holiday, it is automatically excluded from absence deductions. Sundays are also automatically treated as paid weekly offs.</p></div>
+    </section>
+
+    <section class="panel payroll-panel" id="payrollPanel">
+      <div class="section-head"><div><h2>Monthly payroll summary</h2><p>Salary payable based on attendance and employee salary settings.</p></div><span class="month-chip" id="payrollMonth">—</span></div>
+      <div class="table-wrap"><table><thead><tr><th>EMPLOYEE</th><th>PRESENT</th><th>ABSENT</th><th>PAID OFF</th><th>PAYABLE DAYS</th><th>DAILY WAGE</th><th>DEDUCTION</th><th>NET PAYABLE</th></tr></thead><tbody id="payrollTable"></tbody></table></div>
+      <div class="payroll-total"><span>Total salary payable</span><strong id="totalPayroll">₹0</strong></div>
+      <p class="calculation-note">Calculation: Monthly salary ÷ calendar days in selected month = daily wage. Net payable = monthly salary − (unexcused absent days × daily wage). For daily-wage employees, payable amount = payable days × daily wage.</p>
+    </section>
+    <footer>Fixhomi Employee Manager <span>•</span> Your data stays in this browser on this device.</footer>
+  </main>
+
+  <dialog id="employeeDialog" class="modal"><form id="employeeForm"><div class="modal-head"><div><div class="eyebrow">EMPLOYEE PROFILE</div><h2 id="employeeModalTitle">Add employee</h2></div><button type="button" class="icon-btn" data-close="employeeDialog">×</button></div><input type="hidden" id="employeeId"><div class="form-grid"><label class="wide">Employee name *<input id="empName" required maxlength="80" placeholder="Enter full name"></label><label>Job role *<input id="empRole" required maxlength="80" placeholder="e.g. Field Executive"></label><label>Job type *<select id="empType"><option value="Permanent">Permanent</option><option value="Part-time">Part-time</option></select></label><label>Joining date *<input type="date" id="empJoining" required></label><label>Payment structure *<select id="payType"><option value="monthly">Monthly salary</option><option value="daily">Per-day wages</option></select></label><label id="monthlyWrap">Monthly payment (₹)<input type="number" id="empMonthly" min="0" step="0.01" placeholder="e.g. 15000"></label><label id="dailyWrap" class="hidden">Per-day payment (₹)<input type="number" id="empDaily" min="0" step="0.01" placeholder="e.g. 600"></label><label>Employee status<select id="empStatus"><option value="Active">Active</option><option value="Inactive">Inactive</option></select></label></div><p class="form-hint" id="wageHint">Daily wage will be calculated automatically using the selected month's calendar days.</p><div class="modal-actions"><button type="button" class="btn btn-light" data-close="employeeDialog">Cancel</button><button class="btn btn-primary" type="submit">Save employee</button></div></form></dialog>
+
+  <dialog id="dayDialog" class="modal day-modal"><form id="dayForm"><div class="modal-head"><div><div class="eyebrow">DAILY ATTENDANCE</div><h2 id="dayModalTitle">Attendance</h2></div><button type="button" class="icon-btn" data-close="dayDialog">×</button></div><div id="dayEmployeeList" class="day-employee-list"></div><div class="modal-actions"><button type="button" class="btn btn-light" data-close="dayDialog">Close</button><button type="submit" class="btn btn-primary">Save attendance</button></div></form></dialog>
+
+  <dialog id="holidayDialog" class="modal"><form id="holidayForm"><div class="modal-head"><div><div class="eyebrow">PAID COMPANY HOLIDAY</div><h2>Declare holiday</h2></div><button type="button" class="icon-btn" data-close="holidayDialog">×</button></div><div class="form-grid"><label class="wide">Holiday name *<input id="holidayName" required maxlength="80" placeholder="e.g. Diwali"></label><label class="wide">Holiday date *<input type="date" id="holidayDate" required></label></div><div class="modal-actions"><button type="button" class="btn btn-light" data-close="holidayDialog">Cancel</button><button type="submit" class="btn btn-primary">Save holiday</button></div></form></dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
